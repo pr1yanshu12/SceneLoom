@@ -8,16 +8,25 @@ A zero-dependency video production desk and CI-ready HTML safety gate for AI-ass
 ![Required Deps: 0](https://img.shields.io/badge/required%20deps-0-brightgreen.svg)
 ![Node: >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)
 ![GPU: Not Required](https://img.shields.io/badge/GPU-not%20required-lightgrey.svg)
+[![CI](https://github.com/pr1yanshu12/SceneLoom/actions/workflows/ci.yml/badge.svg)](https://github.com/pr1yanshu12/SceneLoom/actions/workflows/ci.yml)
 
-> **Status:** `v0.1.0` prepared locally (MIT License). Runs strictly on `127.0.0.1` with zero required npm packages, zero GPU requirements, and zero mandatory cloud APIs. Does **not** automatically upload, publish, scrape cookies, or spend money.
+> **Status:** `v0.1.0` released as a developer preview (MIT License). Runs strictly on `127.0.0.1` with zero required npm packages, zero GPU requirements, and zero mandatory cloud APIs. Does **not** automatically upload, publish, scrape cookies, or spend money.
 
 ---
+## See SceneLoom in Action
 
-## Try It in 10 Seconds (Zero Installs, Zero API Keys)
+A 38-second demonstration of the local Studio, production planning, human review, and standalone HTML Guard.
+
+[▶ Watch the Full HD Demo](https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4)
+
+---
+## Quick Start (Zero npm Dependencies, Zero API Keys)
+
+Prerequisites: Git and Node.js 18 or newer. Automated CI is tested on Node.js 24 across Windows, Ubuntu, and macOS.
 
 ```bash
 git clone https://github.com/pr1yanshu12/SceneLoom.git
-cd CreatorOS
+cd SceneLoom
 
 # 1. Reproducible 6-step end-to-end demo (isolated temp dir, cleans up automatically)
 node sceneloom.cjs demo
@@ -42,7 +51,7 @@ Or on Windows, double-click **`Start-SceneLoom.cmd`**.
 | A local-first, human-in-the-loop production desk & 4-check approval queue | A mass auto-posting or social-cookie automation tool |
 | A standalone zero-dep static validator (`sceneloom-html-guard`) for self-contained HyperFrames HTML compositions | A complete browser security sandbox or cloud renderer |
 | An optional companion for local Ollama / OpenClaw read-only briefs | A local diffusion video generator (no heavy GPU required) |
-| A clean Node.js built-ins app (`openclaw` is optional) | A Docker-mandatory SaaS clone with fragile OAuth integrations |
+| A clean Node.js built-ins app (`openclaw` is optional) |A cloud-hosted SaaS platform requiring Docker or OAuth integrations |
 
 ---
 
@@ -112,6 +121,20 @@ See [`.env.example`](.env.example) and [`openclaw.example.json`](openclaw.exampl
 - [Performance Benchmarks](docs/BENCHMARKS.md)
 - [Demo Storyboard](docs/DEMO_STORYBOARD.md)
 - [Contributing](CONTRIBUTING.md) · [`AGENTS.md`](AGENTS.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## Contributing
+
+SceneLoom is an early-stage open-source project welcoming feedback and contributions.
+
+Areas where contributions are especially welcome:
+
+- HTML Guard validation and test coverage.
+- Cross-platform compatibility.
+- OpenClaw and HyperFrames integrations.
+- Accessibility and Studio UI improvements.
+- Documentation and reproducible examples.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 ## License
 
