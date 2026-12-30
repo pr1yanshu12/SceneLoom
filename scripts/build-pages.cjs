@@ -17,6 +17,7 @@ const ALLOWED_OUTPUTS = new Set([
   'index.html',
   'studio.html',
   'sample-composition.html',
+  'sample-raw.html',
   'demo-preview.mp4',
   'demo-poster.webp',
   '.nojekyll',
@@ -245,10 +246,12 @@ function buildPages() {
     .replace('</script>', () => `\n${DEMO_RESET_SCRIPT}\n</script>`);
   fs.writeFileSync(path.join(OUT_DIR, 'studio.html'), studioHtml, 'utf8');
 
-  // 3. Validate & copy bundled sample HyperFrames composition
+  // 3. Validate unmodified HyperFrames composition -> sample-raw.html (strict CSP intact)
+  //    and wrap with responsive 9:16 30fps player -> sample-composition.html
   const sampleSrc = fs.readFileSync(path.join(ROOT, 'templates', 'sample-composition.html'), 'utf8');
   const validated = validateComposition(sampleSrc);
-  fs.writeFileSync(path.join(OUT_DIR, 'sample-composition.html'), validated.html, 'utf8');
+  fs.writeFileSync(path.join(OUT_DIR, 'sample-raw.html'), validated.html, 'utf8');
+  fs.copyFileSync(path.join(ROOT, 'pages', 'sample-player.html'), path.join(OUT_DIR, 'sample-composition.html'));
 
   // 4. Copy optimized web preview video & lightweight WebP poster (no heavy GIF)
   const previewSrc = path.join(ROOT, 'pages', 'assets', 'demo-preview.mp4');

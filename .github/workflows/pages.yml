@@ -36,12 +36,12 @@ jobs:
         run: |
           node -e "
             const fs = require('node:fs');
-            const allowed = new Set(['index.html','studio.html','sample-composition.html','demo-preview.mp4','demo-poster.webp','.nojekyll']);
+            const allowed = new Set(['index.html','studio.html','sample-composition.html','sample-raw.html','demo-preview.mp4','demo-poster.webp','.nojekyll']);
             const files = fs.readdirSync('dist-pages');
             for (const f of files) {
               if (!allowed.has(f)) throw new Error('Unexpected file in dist-pages/: ' + f);
             }
-            for (const req of ['index.html','studio.html','sample-composition.html','demo-preview.mp4','demo-poster.webp']) {
+            for (const req of ['index.html','studio.html','sample-composition.html','sample-raw.html','demo-preview.mp4','demo-poster.webp']) {
               if (!files.includes(req)) throw new Error('Missing required Pages file: ' + req);
             }
             console.log('Verified Pages allowlist:', files.join(', '));

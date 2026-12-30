@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SceneLoom — 8s Deterministic Canvas 2D Sample</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b99bff'/%3E%3Cpath d='M7 22 14 10h7l-7 12H7M17 22l5-8' fill='none' stroke='%231c1030' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0e0f14;
+      --surface: #151720;
+      --surface-2: #1e212e;
+      --line: #2b2e3b;
+      --text: #f4f4f8;
+      --muted: #a4a9ba;
+      --accent: #b99bff;
+      --ok: #78dfb1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(840px 520px at 16% 0%, rgba(185, 155, 255, 0.12), transparent 62%),
+        radial-gradient(760px 460px at 88% 100%, rgba(120, 223, 177, 0.08), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    }
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 16px 24px;
+      gap: 14px;
+    }
+    header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #b99bff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-dot svg {
+      width: 16px;
+      height: 16px;
+      stroke: #1c1030;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d6c8f8;
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .nav-links a:hover, .nav-links a:focus-visible {
+      background: var(--surface-2);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .player-shell {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+    .stage-wrap {
+      position: relative;
+      width: min(100%, calc((100vh - 210px) * 9 / 16));
+      min-width: 240px;
+      aspect-ratio: 9 / 16;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #12151f;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .stage-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 540px;
+      height: 960px;
+      border: 0;
+      transform-origin: top left;
+      pointer-events: none;
+      background: #12151f;
+    }
+    .controls {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      font: 600 13px 'Segoe UI', system-ui, Arial, sans-serif;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #1b1030;
+      border-color: transparent;
+      min-width: 78px;
+    }
+    button.primary:hover { background: #cbb3ff; }
+    .readout {
+      font-family: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .meta span { color: var(--ok); font-weight: 600; }
+    .err {
+      font-size: 12.5px;
+      color: #ffadb9;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .stage-wrap {
+        width: min(100%, calc((100vh - 235px) * 9 / 16));
+      }
+      .controls { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="./index.html" aria-label="Back to SceneLoom Demo Home">
+        <span class="brand-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 18 11 4h9l-8 14H3M15 18l6-10"/></svg>
+        </span>
+        <span>SceneLoom · Canvas 2D Sample</span>
+      </a>
+      <nav class="nav-links" aria-label="Demo navigation">
+        <a href="./index.html">← Demo Home</a>
+        <a href="./studio.html">Open Studio Demo</a>
+        <a href="./sample-raw.html">Raw CSP Source</a>
+      </nav>
+    </header>
+
+    <main class="player-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <iframe id="compFrame" src="./sample-raw.html" title="SceneLoom 8-second deterministic Canvas 2D composition"></iframe>
+      </div>
+
+      <section class="controls" aria-label="Playback controls">
+        <div class="scrubber-row">
+          <input id="timeline" type="range" min="0" max="8" step="0.0333" value="0" aria-label="Timeline position in seconds">
+        </div>
+        <div class="btn-row">
+          <div class="btn-group">
+            <button type="button" id="playBtn" class="primary">Pause</button>
+            <button type="button" id="replayBtn">Replay</button>
+          </div>
+          <div class="readout" id="readout">0.00s / 8.00s · F000/240</div>
+        </div>
+      </section>
+
+      <p class="meta">
+        <span>Deterministic Canvas 2D · 30 FPS · Strict CSP</span> — zero external requests.
+        Drives the unmodified <code>sample-raw.html</code> via <code>window.__timelines.main.seek(t)</code>.
+      </p>
+      <p class="err" id="errMsg" hidden></p>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const DURATION = 8;
+      const FPS = 30;
+      const TOTAL_FRAMES = DURATION * FPS;
+
+      const stageWrap = document.getElementById('stageWrap');
+      const frame = document.getElementById('compFrame');
+      const timeline = document.getElementById('timeline');
+      const playBtn = document.getElementById('playBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const readout = document.getElementById('readout');
+      const errMsg = document.getElementById('errMsg');
+
+      let currentTime = 0;
+      let lastRenderedFrame = -1;
+      let playing = true;
+      let lastTs = null;
+      let rafId = null;
+      let ready = false;
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function scaleStage() {
+        const rect = stageWrap.getBoundingClientRect();
+        const scale = Math.min(rect.width / 540, rect.height / 960);
+        frame.style.transform = 'scale(' + scale.toFixed(5) + ')';
+      }
+
+      function updateReadout(t, frameIndex) {
+        const fStr = String(frameIndex).padStart(3, '0');
+        readout.textContent = t.toFixed(2) + 's / ' + DURATION.toFixed(2) + 's · F' + fStr + '/' + TOTAL_FRAMES;
+        timeline.value = String(t);
+      }
+
+      function seekComposition(rawTime, forceRender = false) {
+        const t = clamp(Number(rawTime) || 0, 0, DURATION);
+        currentTime = t;
+        // Snap rendered frame to exact 30 FPS deterministic grid without freezing the clock
+        const frameIndex = Math.min(TOTAL_FRAMES, Math.floor(t * FPS));
+        const snapped = frameIndex / FPS;
+        updateReadout(t, frameIndex);
+
+        if (!ready) return;
+        if (!forceRender && frameIndex === lastRenderedFrame) return;
+        lastRenderedFrame = frameIndex;
+        try {
+          const win = frame.contentWindow;
+          if (win && win.__timelines && win.__timelines.main && typeof win.__timelines.main.seek === 'function') {
+            win.__timelines.main.seek(snapped);
+          } else if (win) {
+            win.dispatchEvent(new CustomEvent('hf-seek', { detail: { time: snapped } }));
+          }
+        } catch (err) {
+          errMsg.hidden = false;
+          errMsg.textContent = 'Cross-frame playback requires serving over HTTP/HTTPS (such as GitHub Pages).';
+          pause();
+        }
+      }
+
+      function tick(ts) {
+        if (!playing) return;
+        if (lastTs === null) lastTs = ts;
+        const delta = Math.max(0, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const next = currentTime + delta;
+        if (next >= DURATION) {
+          seekComposition(DURATION, true);
+          pause();
+          return;
+        }
+        seekComposition(next);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function play() {
+        if (currentTime >= DURATION) {
+          currentTime = 0;
+          lastRenderedFrame = -1;
+        }
+        playing = true;
+        lastTs = null;
+        playBtn.textContent = 'Pause';
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        playing = false;
+        lastTs = null;
+        playBtn.textContent = 'Play';
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function replay() {
+        seekComposition(0, true);
+        play();
+      }
+
+      playBtn.addEventListener('click', () => (playing ? pause() : play()));
+      replayBtn.addEventListener('click', replay);
+      timeline.addEventListener('input', () => {
+        pause();
+        seekComposition(parseFloat(timeline.value));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target === timeline) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          playing ? pause() : play();
+        } else if (e.key === 'r' || e.key === 'R') {
+          replay();
+        } else if (e.key === 'ArrowRight') {
+          pause();
+          seekComposition(currentTime + 1 / FPS);
+        } else if (e.key === 'ArrowLeft') {
+          pause();
+          seekComposition(currentTime - 1 / FPS);
+        }
+      });
+
+      window.addEventListener('resize', scaleStage);
+      frame.addEventListener('load', () => {
+        ready = true;
+        scaleStage();
+        seekComposition(currentTime);
+        if (playing) play();
+      });
+
+      // Expose deterministic controls for automated verification
+      window.__samplePlayer = {
+        play,
+        pause,
+        replay,
+        seek: (t) => {
+          pause();
+          seekComposition(t);
+        },
+        getTime: () => currentTime,
+        isPlaying: () => playing,
+      };
+
+      scaleStage();
+      updateReadout(0);
+    })();
+  </script>
+</body>
+</html>
