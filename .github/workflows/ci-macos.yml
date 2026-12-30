@@ -1,0 +1,50 @@
+name: CI (macOS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-macos:
+    name: Test (macos-15 / Node 24)
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Syntax check core scripts
+        run: |
+          node --check sceneloom.cjs
+          node --check server.cjs
+          node --check build.cjs
+          node --check doctor.cjs
+          node --check local-agent.cjs
+          node --check dispatch.cjs
+          node --check pilot.cjs
+          node --check lib/config.cjs
+          node --check lib/channels.cjs
+          node --check lib/store.cjs
+          node --check lib/html-guard.cjs
+          node --check lib/codex-workflow.cjs
+          node --check scripts/bench.cjs
+          node --check studio/art.js
+          node --check studio/app.js
+      - name: Validate JSON files
+        run: node -e "for (const f of ['package.json','openclaw.example.json','skills/sceneloom-brief/skill.json','templates/briefs/SceneLoom-review.example.json']) { JSON.parse(require('node:fs').readFileSync(f,'utf8')); }"
+      - name: Run zero-dependency test suite
+        run: npm test
+      - name: Validate sample HyperFrames composition
+        run: node sceneloom.cjs guard templates/sample-composition.html --format=github
+      - name: Run zero-API demo
+        run: node sceneloom.cjs demo
+      - name: Run CPU benchmark smoke check
+        run: npm run bench -- --json
+      - name: Run offline doctor
+        run: node sceneloom.cjs doctor --offline --json
