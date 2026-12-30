@@ -175,9 +175,10 @@
       overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
     }
-    .preview-card img {
+    .preview-card video {
       width: 100%;
       height: auto;
+      aspect-ratio: 16 / 9;
       display: block;
       background: #0d0e12;
     }
@@ -324,10 +325,14 @@
         </div>
 
         <figure class="preview-card">
-          <img src="./demo.gif" alt="Animated preview of SceneLoom Studio, offline CLI demo, human review checklist, and HTML Guard" width="960" height="540">
+          <video controls playsinline preload="none" poster="./demo-poster.webp" width="1280" height="720" aria-label="SceneLoom v0.1.0 38-second product demo">
+            <source src="./demo-preview.mp4" type="video/mp4">
+            Your browser cannot play HTML5 MP4 video.
+            <a href="./demo-preview.mp4">Download the 720p preview MP4</a>.
+          </video>
           <figcaption class="preview-cap">
-            <span>38-second silent preview (offline fixtures)</span>
-            <a href="https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4" target="_blank" rel="noopener noreferrer">Full HD MP4 ↗</a>
+            <span>38s demo · 720p stream (2.0 MB, loads on play)</span>
+            <a href="https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4" target="_blank" rel="noopener noreferrer">Full 1080p MP4 ↗</a>
           </figcaption>
         </figure>
       </section>

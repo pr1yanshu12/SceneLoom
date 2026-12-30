@@ -17,7 +17,8 @@ const ALLOWED_OUTPUTS = new Set([
   'index.html',
   'studio.html',
   'sample-composition.html',
-  'demo.gif',
+  'demo-preview.mp4',
+  'demo-poster.webp',
   '.nojekyll',
 ]);
 
@@ -249,11 +250,18 @@ function buildPages() {
   const validated = validateComposition(sampleSrc);
   fs.writeFileSync(path.join(OUT_DIR, 'sample-composition.html'), validated.html, 'utf8');
 
-  // 4. Optional GIF preview if present
-  const gifPath = path.join(ROOT, 'docs', 'demo.gif');
-  if (fs.existsSync(gifPath)) {
-    fs.copyFileSync(gifPath, path.join(OUT_DIR, 'demo.gif'));
+  // 4. Copy optimized web preview video & lightweight WebP poster (no heavy GIF)
+  const previewSrc = path.join(ROOT, 'pages', 'assets', 'demo-preview.mp4');
+  const posterSrc = path.join(ROOT, 'pages', 'assets', 'demo-poster.webp');
+  if (!fs.existsSync(previewSrc) || !fs.existsSync(posterSrc)) {
+    throw new Error('Missing pages/assets/demo-preview.mp4 or pages/assets/demo-poster.webp');
   }
+  const posterBytes = fs.statSync(posterSrc).size;
+  if (posterBytes > 100 * 1024) {
+    throw new Error(`Poster exceeds 100 KB budget: ${posterBytes} bytes`);
+  }
+  fs.copyFileSync(previewSrc, path.join(OUT_DIR, 'demo-preview.mp4'));
+  fs.copyFileSync(posterSrc, path.join(OUT_DIR, 'demo-poster.webp'));
 
   // 5. Disable Jekyll on GitHub Pages
   fs.writeFileSync(path.join(OUT_DIR, '.nojekyll'), '', 'utf8');

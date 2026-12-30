@@ -249,6 +249,7 @@ outputs/
 dist/
 dist-pages/
 *.mp4
+!pages/assets/demo-preview.mp4
 *.wav
 *.zip
 

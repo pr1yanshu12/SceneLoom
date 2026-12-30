@@ -17,10 +17,10 @@ A zero-dependency video production desk and CI-ready HTML safety gate for AI-ass
 
 A 38-second demonstration of the local Studio, production planning, human review, and standalone HTML Guard.
 
-![SceneLoom v0.1.0 38-second local demo](docs/demo.gif)
+[![SceneLoom v0.1.0 interactive demo preview — click to open](pages/assets/demo-poster.webp)](https://pr1yanshu12.github.io/SceneLoom/)
 
-- [▶ Watch the Full HD Demo (MP4)](https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4)
-- **Interactive Browser Demo (GitHub Pages):** `https://pr1yanshu12.github.io/SceneLoom/` *(workflow ready; live once Pages is enabled in repository settings)*
+- [Interactive Browser Demo (GitHub Pages)](https://pr1yanshu12.github.io/SceneLoom/) *(opens directly with zero install — Studio loads independently of video)*
+- [▶ Watch the Full HD 1080p Demo (MP4)](https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4)
 
 ---
 ## Quick Start (Zero npm Dependencies, Zero API Keys)

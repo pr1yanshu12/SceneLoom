@@ -10,7 +10,6 @@ on:
       - 'templates/sample-composition.html'
       - 'pages/**'
       - 'scripts/build-pages.cjs'
-      - 'docs/demo.gif'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -37,13 +36,13 @@ jobs:
         run: |
           node -e "
             const fs = require('node:fs');
-            const allowed = new Set(['index.html','studio.html','sample-composition.html','demo.gif','.nojekyll']);
+            const allowed = new Set(['index.html','studio.html','sample-composition.html','demo-preview.mp4','demo-poster.webp','.nojekyll']);
             const files = fs.readdirSync('dist-pages');
             for (const f of files) {
               if (!allowed.has(f)) throw new Error('Unexpected file in dist-pages/: ' + f);
             }
-            if (!files.includes('index.html') || !files.includes('studio.html')) {
-              throw new Error('Missing required Pages files.');
+            for (const req of ['index.html','studio.html','sample-composition.html','demo-preview.mp4','demo-poster.webp']) {
+              if (!files.includes(req)) throw new Error('Missing required Pages file: ' + req);
             }
             console.log('Verified Pages allowlist:', files.join(', '));
           "
