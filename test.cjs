@@ -37,6 +37,7 @@ function launch() {
     },
   });
   const html = fs.readFileSync('SceneLoom-Offline.html', 'utf8');
+  assert(!html.includes('<script src="/app.js">') && !html.includes('<script src="/art.js">'), 'Dangling external script tag in offline bundle');
   const script = html.split('<script>')[1].split('</script>')[0];
   vm.runInContext(script, ctx);
   return (code) => vm.runInContext(code, ctx);

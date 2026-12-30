@@ -1,6 +1,6 @@
-# Contributing to CreatorOS
+# Contributing to SceneLoom
 
-Thank you for helping improve CreatorOS.
+Thank you for helping improve SceneLoom.
 
 ## Development Principles
 
@@ -14,7 +14,7 @@ Thank you for helping improve CreatorOS.
 
 ```bash
 git clone https://github.com/pr1yanshu12/SceneLoom.git
-cd CreatorOS
+cd SceneLoom
 npm run doctor -- --offline
 npm test
 npm start
@@ -26,6 +26,6 @@ No `npm install` is required for core Studio development. To work on the optiona
 
 - Run `npm test` (must pass offline with zero API keys).
 - If modifying `lib/html-guard.cjs`, add regression test cases to `tests/test-html-guard.cjs`.
-- If modifying `studio/`, verify `npm run build` and `node test.cjs` pass, and remove generated `CreatorOS-Offline.html` / `studio-data.json` / `studio-output/` before committing.
+- If modifying `studio/`, verify `npm run build` and `node test.cjs` pass, and remove generated `SceneLoom-Offline.html` / `studio-data.json` / `studio-output/` before committing.
 - Ensure contributions are compatible with the [MIT License](LICENSE) and note any new dependency licenses.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md).

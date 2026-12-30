@@ -247,6 +247,7 @@ openclaw.json
 CreatorOS-Offline.html
 outputs/
 dist/
+dist-pages/
 *.mp4
 *.wav
 *.zip

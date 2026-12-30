@@ -17,7 +17,10 @@ A zero-dependency video production desk and CI-ready HTML safety gate for AI-ass
 
 A 38-second demonstration of the local Studio, production planning, human review, and standalone HTML Guard.
 
-[▶ Watch the Full HD Demo](https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4)
+![SceneLoom v0.1.0 38-second local demo](docs/demo.gif)
+
+- [▶ Watch the Full HD Demo (MP4)](https://github.com/pr1yanshu12/SceneLoom/releases/download/v0.1.0/SceneLoom-Demo.mp4.mp4)
+- **Interactive Browser Demo (GitHub Pages):** `https://pr1yanshu12.github.io/SceneLoom/` *(workflow ready; live once Pages is enabled in repository settings)*
 
 ---
 ## Quick Start (Zero npm Dependencies, Zero API Keys)
@@ -113,6 +116,14 @@ See [`.env.example`](.env.example) and [`openclaw.example.json`](openclaw.exampl
 - **Browser-scoped video previews:** Attached cuts live in IndexedDB (`CreatorOS.cuts` for seamless compatibility); back up original videos separately.
 - **Static HTML validation is not a sandbox:** Always isolate rendering of untrusted HTML.
 - **Windows-only draft narration:** `dispatch.cjs` uses Windows `System.Speech`; non-Windows saves silent MP4s.
+
+## Troubleshooting
+
+- **`SyntaxError` or unsupported Node API:** Confirm `node -v` prints `>=18.0.0`. CI tests Node.js `24` across Ubuntu, Windows, and macOS.
+- **Port `4317` already in use:** Set `SCENELOOM_PORT=4318` (PowerShell: `$env:SCENELOOM_PORT=4318; node sceneloom.cjs start`) or close the previous instance.
+- **Stale tab conflict (`409`):** Two tabs edited the same workspace. Refresh the browser tab before saving again.
+- **Interactive browser demo looks stuck:** Click **Reset demo data** in the demo bar, or clear `SceneLoom.workspace.v1` in browser `localStorage`.
+- **Optional `openclaw` install fails:** Core Studio, `demo`, `build`, `doctor`, and `guard` do **not** require `npm install`. Only install `openclaw` on Node `>=24.16 <25` or `>=26.1`.
 
 ## Documentation
 

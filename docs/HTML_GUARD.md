@@ -1,4 +1,4 @@
-# Standalone HTML Composition Guard (`creatoros-html-guard`)
+# Standalone HTML Composition Guard (`sceneloom-html-guard`)
 
 `lib/html-guard.cjs` is a **zero-dependency, single-file** static validator and CSP-hardener for self-contained HyperFrames HTML compositions. You can copy this single file into any Node.js project or run it directly from this repository — **no Studio server, no npm install, no sibling files required**.
 
@@ -37,11 +37,25 @@ const { html, stats } = validateComposition(rawModelReply, {
 console.log(stats); // { bytes, headCount, scriptCount, styleCount }
 ```
 
-## Drop-In GitHub Actions Step (For Any HyperFrames Repo)
+## Drop-In GitHub Actions Workflow (Copy-Paste)
+
+Save as `.github/workflows/html-guard.yml` in any HyperFrames project:
 
 ```yaml
-- name: Validate HTML composition before render
-  run: node path/to/html-guard.cjs composition/index.html --format=github
+name: HTML Guard
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate HTML composition before render
+        run: node path/to/html-guard.cjs composition/index.html --format=github
 ```
 
 ## What It Checks

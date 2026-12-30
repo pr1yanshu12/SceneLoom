@@ -1,10 +1,16 @@
 ---
 name: sceneloom-brief
-description: Read-only brief review and HTML safety-check helper for local SceneLoom short-video production workspaces. Never publishes, posts, spends money, or accesses cloud APIs.
+description: Review local SceneLoom channel metrics and validate HyperFrames HTML compositions (read-only, zero network, no auto-publishing).
 version: 0.1.0
 license: MIT
+homepage: https://github.com/pr1yanshu12/SceneLoom
 permissions:
   - read
+metadata:
+  openclaw:
+    requires:
+      bins:
+        - node
 ---
 
 # SceneLoom Brief & Safety Guard (Read-Only Skill)

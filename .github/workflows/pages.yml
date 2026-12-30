@@ -1,0 +1,62 @@
+name: Deploy GitHub Pages Demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'studio/**'
+      - 'build.cjs'
+      - 'lib/html-guard.cjs'
+      - 'templates/sample-composition.html'
+      - 'pages/**'
+      - 'scripts/build-pages.cjs'
+      - 'docs/demo.gif'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build allowlisted static demo (zero npm installs)
+        run: node scripts/build-pages.cjs
+      - name: Verify only allowlisted public files are published
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const allowed = new Set(['index.html','studio.html','sample-composition.html','demo.gif','.nojekyll']);
+            const files = fs.readdirSync('dist-pages');
+            for (const f of files) {
+              if (!allowed.has(f)) throw new Error('Unexpected file in dist-pages/: ' + f);
+            }
+            if (!files.includes('index.html') || !files.includes('studio.html')) {
+              throw new Error('Missing required Pages files.');
+            }
+            console.log('Verified Pages allowlist:', files.join(', '));
+          "
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

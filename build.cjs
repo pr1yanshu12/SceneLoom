@@ -48,7 +48,7 @@ function buildOfflineHtml() {
 
   return indexHtml
     .replace('<link rel="stylesheet" href="/style.css">', () => `<style>\n${styleCss}\n</style>`)
-    .replace(/<script.*<\/script>/, () => `<script>\n${offlineShim}\n${artJs}\n${appJs}\n</script>`);
+    .replace(/<script src="\/art\.js"><\/script>\s*<script src="\/app\.js"><\/script>/, () => `<script>\n${offlineShim}\n${artJs}\n${appJs}\n</script>`);
 }
 
 if (require.main === module) {
