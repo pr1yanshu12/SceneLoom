@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "channels": [
+    { "name": "Visual Lab", "stage": "Existing", "views": 0, "visits": 0, "orders": 0, "revenue": 0 },
+    { "name": "Cashflow Desk", "stage": "Existing", "views": 0, "visits": 0, "orders": 0, "revenue": 0 },
+    { "name": "Midnight Tales", "stage": "Existing", "views": 0, "visits": 0, "orders": 0, "revenue": 0 },
+    { "name": "Cartoon Shorts", "stage": "To create", "views": 0, "visits": 0, "orders": 0, "revenue": 0 },
+    { "name": "Focus Clips", "stage": "To create", "views": 0, "visits": 0, "orders": 0, "revenue": 0 },
+    { "name": "Quiet Loops", "stage": "To create", "views": 0, "visits": 0, "orders": 0, "revenue": 0 }
+  ]
+}

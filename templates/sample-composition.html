@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cashflow Desk - Billing Is Not Collecting (Sample)</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0f1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    canvas {
+      width: 540px;
+      height: 960px;
+      display: block;
+      background: #12151f;
+    }
+  </style>
+</head>
+<body data-composition-id="main" data-start="0" data-duration="8" data-width="540" data-height="960" data-fps="30">
+  <canvas id="stage" class="clip" width="540" height="960" data-start="0" data-duration="8" data-track-index="0"></canvas>
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function easeOut(x) {
+      const t = clamp(x, 0, 1);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawStickFigure(x, y, pose) {
+      ctx.save();
+      ctx.strokeStyle = '#f4f4f6';
+      ctx.fillStyle = '#f4f4f6';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.arc(x, y - 92, 24, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y - 68);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      const armLift = pose === 'check' ? -36 : pose === 'hold' ? -14 : 6;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 48);
+      ctx.lineTo(x - 42, y - 24 + armLift * 0.4);
+      ctx.moveTo(x, y - 48);
+      ctx.lineTo(x + 48, y - 34 + armLift);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 28, y + 66);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 28, y + 66);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBar(x, y, w, h, progress, color, label, amountText) {
+      const fillH = h * clamp(progress, 0, 1);
+      ctx.fillStyle = '#1f2433';
+      roundRect(x, y, w, h, 16);
+      ctx.fill();
+
+      if (fillH > 4) {
+        ctx.fillStyle = color;
+        roundRect(x, y + h - fillH, w, fillH, 16);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 32px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(amountText, x + w / 2, y + h + 46);
+      ctx.fillStyle = '#b4b8c8';
+      ctx.font = '500 22px Segoe UI, Arial, sans-serif';
+      ctx.fillText(label, x + w / 2, y + h + 78);
+    }
+
+    function renderAt(rawTime) {
+      const t = clamp(Number(rawTime) || 0, 0, 8);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 960);
+      bg.addColorStop(0, '#131622');
+      bg.addColorStop(1, '#0d1018');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 540, 960);
+
+      ctx.fillStyle = '#78dfb1';
+      ctx.font = '600 18px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CASHFLOW DESK · FICTIONAL EXAMPLE', 270, 74);
+
+      if (t < 3.0) {
+        const p = easeOut(t / 1.2);
+        ctx.fillStyle = '#f4f4f6';
+        ctx.font = '700 44px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Billed $1,000.', 270, 165);
+        ctx.fillStyle = '#ffb871';
+        ctx.fillText('Where is it?', 270, 222);
+
+        drawStickFigure(170, 560, 'hold');
+
+        const cardY = 390 + (1 - p) * 40;
+        ctx.fillStyle = '#1f2536';
+        ctx.strokeStyle = '#78dfb1';
+        ctx.lineWidth = 3;
+        roundRect(245, cardY, 210, 150, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#a0a6ba';
+        ctx.font = '600 18px Segoe UI, Arial, sans-serif';
+        ctx.fillText('INVOICE #01', 350, cardY + 46);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 38px Segoe UI, Arial, sans-serif';
+        ctx.fillText('$1,000', 350, cardY + 98);
+        ctx.fillStyle = '#78dfb1';
+        ctx.font = '600 18px Segoe UI, Arial, sans-serif';
+        ctx.fillText('SENT', 350, cardY + 130);
+      } else if (t < 5.5) {
+        const p = easeOut((t - 3.0) / 1.4);
+        ctx.fillStyle = '#f4f4f6';
+        ctx.font = '700 38px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Split what actually landed', 270, 165);
+
+        drawBar(90, 270, 150, 380, p * 0.4, '#4fd1a5', 'Collected', '$' + Math.round(400 * p));
+        drawBar(300, 270, 150, 380, p * 0.6, '#f6ad55', 'Unpaid', '$' + Math.round(600 * p));
+      } else {
+        const p = easeOut((t - 5.5) / 1.0);
+        ctx.fillStyle = '#78dfb1';
+        ctx.font = '700 36px Segoe UI, Arial, sans-serif';
+        ctx.fillText('$400 + $600 = $1,000', 270, 180);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 42px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Billing is not', 270, 280);
+        ctx.fillStyle = '#b99bff';
+        ctx.fillText('collecting.', 270, 336);
+
+        drawStickFigure(270, 590, 'check');
+
+        ctx.globalAlpha = p;
+        ctx.fillStyle = '#193b32';
+        ctx.strokeStyle = '#78dfb1';
+        ctx.lineWidth = 3;
+        roundRect(95, 725, 350, 82, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d4ffe9';
+        ctx.font = '600 26px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Track deposits first', 270, 775);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.fillStyle = '#6f7486';
+      ctx.font = '500 16px Segoe UI, Arial, sans-serif';
+      ctx.fillText('Educational example only · No financial advice', 270, 912);
+    }
+
+    window.__timelines = {
+      main: {
+        _duration: 8,
+        time: () => 0,
+        duration: () => 8,
+        seek: renderAt,
+        pause() {},
+        play() {},
+      },
+    };
+    window.addEventListener('hf-seek', (e) => renderAt(e.detail && e.detail.time));
+    renderAt(0);
+  </script>
+</body>
+</html>

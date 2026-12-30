@@ -1,0 +1,44 @@
+{
+  "tools": {
+    "fs": {
+      "workspaceOnly": true
+    },
+    "allow": [
+      "read"
+    ]
+  },
+  "agents": {
+    "defaults": {
+      "skipBootstrap": true,
+      "workspace": "./briefs",
+      "model": {
+        "primary": "ollama/qwen2.5:3b-instruct-q4_K_M",
+        "fallbacks": []
+      },
+      "maxConcurrent": 1,
+      "thinkingDefault": "off"
+    }
+  },
+  "gateway": {
+    "mode": "local",
+    "bind": "loopback"
+  },
+  "models": {
+    "providers": {
+      "ollama": {
+        "api": "ollama",
+        "baseUrl": "http://127.0.0.1:11434",
+        "apiKey": "ollama-local",
+        "models": [
+          {
+            "id": "qwen2.5:3b-instruct-q4_K_M",
+            "name": "Local Qwen",
+            "contextWindow": 16384,
+            "maxTokens": 1024,
+            "reasoning": false
+          }
+        ]
+      }
+    }
+  }
+}
