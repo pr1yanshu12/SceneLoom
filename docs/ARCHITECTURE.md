@@ -18,7 +18,8 @@ CreatorOS-OSS/
 │   ├── config.cjs            # Zero-dep optional .env loader & env-based config resolver
 │   ├── channels.cjs          # Dynamic channel validation & normalization (1–20 channels)
 │   ├── store.cjs             # Atomic JSON persistence adapter (open-core storage seam)
-│   └── html-guard.cjs        # Standalone HyperFrames HTML validator CLI & module
+│   ├── html-guard.cjs        # Standalone HyperFrames HTML validator CLI & module
+│   └── explainer-adapter.cjs # Optional disabled-by-default doorlessai/explainer-video adapter
 ├── studio/
 │   ├── index.html            # Minimal HTML shell
 │   ├── style.css             # Responsive dark-theme CSS

@@ -1,6 +1,6 @@
 {
   "name": "sceneloom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source, local-first AI production automation. Zero-dependency video production desk and CI-ready HTML safety gate for OpenClaw, Ollama, and HyperFrames.",
   "license": "MIT",
   "repository": {
@@ -23,7 +23,7 @@
     "guard": "node sceneloom.cjs guard",
     "bench": "node scripts/bench.cjs",
     "codex:context": "node sceneloom.cjs codex-context",
-    "test": "node test-server.cjs && node build.cjs && node test.cjs && node tests/test-channels.cjs && node tests/test-html-guard.cjs && node tests/test-doctor.cjs && node tests/test-skill.cjs && node tests/test-local-agent.cjs && node tests/test-cli.cjs && node dispatch.cjs --test && node pilot.cjs --self-test",
+    "test": "node test-server.cjs && node build.cjs && node test.cjs && node tests/test-channels.cjs && node tests/test-html-guard.cjs && node tests/test-doctor.cjs && node tests/test-skill.cjs && node tests/test-local-agent.cjs && node tests/test-explainer.cjs && node tests/test-cli.cjs && node dispatch.cjs --test && node pilot.cjs --self-test",
     "test:server": "node test-server.cjs",
     "test:offline": "node build.cjs && node test.cjs",
     "test:channels": "node tests/test-channels.cjs",
@@ -31,6 +31,7 @@
     "test:doctor": "node tests/test-doctor.cjs",
     "test:skill": "node tests/test-skill.cjs",
     "test:agent": "node tests/test-local-agent.cjs",
+    "test:explainer": "node tests/test-explainer.cjs",
     "test:cli": "node tests/test-cli.cjs",
     "test:dispatch": "node dispatch.cjs --test",
     "test:pilot": "node pilot.cjs --self-test",

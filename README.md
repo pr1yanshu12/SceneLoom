@@ -66,6 +66,7 @@ Or on Windows, double-click **`Start-SceneLoom.cmd`**.
 | `node sceneloom.cjs init [dir]` | Copy sanitized starter templates without overwriting existing files |
 | `node sceneloom.cjs start` | Start local Studio server on `http://127.0.0.1:4317/` |
 | `node sceneloom.cjs build` | Build standalone `SceneLoom-Offline.html` (`localStorage`-backed) |
+| `node sceneloom.cjs explainer` | Optional, disabled-by-default [`doorlessai/explainer-video`](docs/EXPLAINER_INTEGRATION.md) adapter (`status`, `check`, `export`, `plan-agent`, `import`) |
 | `node sceneloom.cjs doctor` | Check Node version, core files, config, and optional tools (`--offline`, `--json`) |
 | `node sceneloom.cjs guard <file>` | Validate & CSP-harden a HyperFrames HTML composition (`--format=text\|json\|github`, `--out`, `--stdin`) |
 | `node sceneloom.cjs brief` | Run read-only Ollama review directly (no OpenClaw required; `--sample` for zero-view fixture) |
@@ -129,6 +130,7 @@ See [`.env.example`](.env.example) and [`openclaw.example.json`](openclaw.exampl
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Standalone HTML Guard](docs/HTML_GUARD.md)
+- [Explainer Video Integration (Optional)](docs/EXPLAINER_INTEGRATION.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 - [Performance Benchmarks](docs/BENCHMARKS.md)
 - [Demo Storyboard](docs/DEMO_STORYBOARD.md)
 - [Contributing](CONTRIBUTING.md) · [`AGENTS.md`](AGENTS.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md)

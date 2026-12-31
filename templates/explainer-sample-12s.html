@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Explainer Sample - Batching Cuts Context Switching</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0d0f16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    canvas {
+      width: 540px;
+      height: 960px;
+      display: block;
+      background: #10131e;
+    }
+  </style>
+</head>
+<body data-composition-id="main" data-start="0" data-duration="12" data-width="540" data-height="960" data-fps="30">
+  <canvas id="stage" class="clip" width="540" height="960" data-start="0" data-duration="12" data-track-index="0"></canvas>
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function easeOut(x) {
+      const t = clamp(x, 0, 1);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOut(x) {
+      const t = clamp(x, 0, 1);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawNode(x, y, w, h, label, accent, alpha) {
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.fillStyle = '#181d2d';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      roundRect(x, y, w, h, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f4f4f8';
+      ctx.font = '700 22px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h / 2 + 8);
+      ctx.restore();
+    }
+
+    function drawCheckRow(y, label, progress, color) {
+      const p = easeOut(progress);
+      ctx.save();
+      ctx.globalAlpha = p;
+      const offset = (1 - p) * 26;
+      ctx.fillStyle = '#161b29';
+      ctx.strokeStyle = '#2d354d';
+      ctx.lineWidth = 2;
+      roundRect(64, y + offset, 412, 68, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      roundRect(84, y + offset + 18, 32, 32, 9);
+      ctx.fill();
+
+      ctx.strokeStyle = '#111420';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(92, y + offset + 35);
+      ctx.lineTo(98, y + offset + 41);
+      ctx.lineTo(109, y + offset + 28);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f2f4fa';
+      ctx.font = '600 22px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, 132, y + offset + 42);
+      ctx.restore();
+    }
+
+    function renderAt(rawTime) {
+      const t = clamp(Number(rawTime) || 0, 0, 12);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 960);
+      bg.addColorStop(0, '#121524');
+      bg.addColorStop(1, '#0b0e17');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 540, 960);
+
+      // Header kicker
+      ctx.fillStyle = '#b99bff';
+      ctx.font = '700 17px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCENELOOM · FICTIONAL EXPLAINER SAMPLE', 270, 74);
+
+      if (t < 4.0) {
+        // Beat 1: Scattered context switching
+        const p = easeOut(t / 1.0);
+        ctx.fillStyle = '#f4f4f8';
+        ctx.font = '800 42px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Too many tabs.', 270, 162);
+        ctx.fillStyle = '#ffbe7b';
+        ctx.fillText('Zero finished cuts.', 270, 214);
+
+        const nodes = [
+          { x: 56, y: 340, label: 'DRAFT', color: '#80baff' },
+          { x: 294, y: 410, label: 'EDIT', color: '#ffbe7b' },
+          { x: 140, y: 550, label: 'CHECK', color: '#f58ea5' },
+        ];
+
+        // Bouncing task token jumping between desks
+        const seg = (t / 4.0) * 3;
+        const idxA = Math.min(2, Math.floor(seg));
+        const idxB = (idxA + 1) % 3;
+        const f = easeInOut(seg - Math.floor(seg));
+        const ax = nodes[idxA].x + 95;
+        const ay = nodes[idxA].y - 16;
+        const bx = nodes[idxB].x + 95;
+        const by = nodes[idxB].y - 16;
+
+        ctx.strokeStyle = 'rgba(255, 190, 123, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        nodes.forEach((n, i) => drawNode(n.x, n.y, 190, 84, n.label, n.color, p - i * 0.08));
+
+        const tx = ax + (bx - ax) * f;
+        const ty = ay + (by - ay) * f;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffbe7b';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a7afc4';
+        ctx.font = '500 20px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Every switch costs attention.', 270, 740);
+      } else if (t < 8.5) {
+        // Beat 2: One clean batched pipeline
+        const p = easeOut((t - 4.0) / 1.1);
+        ctx.fillStyle = '#f4f4f8';
+        ctx.font = '800 40px Segoe UI, Arial, sans-serif';
+        ctx.fillText('Batch one queue.', 270, 162);
+        ctx.fillStyle = '#78dfb1';
+        ctx.fillText('Guard before render.', 270, 214);
+
+        const bars = [
+          { y: 315, label: '1. Export brief task', color: '#80baff', start: 4.1, end: 5.5 },
+          { y: 425, label: '2. Generate draft HTML', color: '#b99bff', start: 4.9, end: 6.4 },
+          { y: 535, label: '3. Static HTML Guard', color: '#78dfb1', start: 5.7, end: 7.2 },
+          { y: 645, label: '4. Human review queue', color: '#ffbe7b', start: 6.5, end: 8.1 },
+        ];
+
+        bars.forEach((b) => {
+          const fill = easeOut((t - b.start) / (b.end - b.start));
+          ctx.fillStyle = '#e7eaf4';
+          ctx.font = '600 20px Segoe UI, Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.label, 64, b.y);
+
+          ctx.fillStyle = '#1b2133';
+          roundRect(64, b.y + 16, 412, 34, 17);
+          ctx.fill();
+
+          if (fill > 0.02) {
+            ctx.fillStyle = b.color;
+            roundRect(64, b.y + 16, Math.max(34, 412 * fill), 34, 17);
+            ctx.fill();
+          }
+        });
+
+        ctx.globalAlpha = p;
+        ctx.fillStyle = '#a7afc4';
+        ctx.font = '500 19px Segoe UI, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Deterministic frames · Zero auto-posting', 270, 775);
+        ctx.globalAlpha = 1;
+      } else {
+        // Beat 3: Human approval & summary card
+        ctx.fillStyle = '#78dfb1';
+        ctx.font = '700 20px Segoe UI, Arial, sans-serif';
+        ctx.fillText('HUMAN-IN-THE-LOOP WORKFLOW', 270, 152);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 44px Segoe UI, Arial, sans-serif';
+        ctx.fillText('One queue.', 270, 224);
+        ctx.fillStyle = '#b99bff';
+        ctx.fillText('Four checks.', 270, 276);
+        ctx.fillStyle = '#78dfb1';
+        ctx.fillText('Ship calm.', 270, 328);
+
+        drawCheckRow(400, 'Opening frame works on mute', (t - 8.6) / 0.5, '#80baff');
+        drawCheckRow(484, 'Story and claims checked', (t - 8.95) / 0.5, '#b99bff');
+        drawCheckRow(568, 'Audio and captions checked', (t - 9.3) / 0.5, '#78dfb1');
+        drawCheckRow(652, 'Rights and disclosures checked', (t - 9.65) / 0.5, '#ffbe7b');
+
+        const badgeP = easeOut((t - 10.1) / 0.7);
+        ctx.globalAlpha = badgeP;
+        ctx.fillStyle = '#18372f';
+        ctx.strokeStyle = '#78dfb1';
+        ctx.lineWidth = 3;
+        roundRect(96, 756, 348, 70, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d4ffe9';
+        ctx.font = '700 22px Segoe UI, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Approved by human reviewer', 270, 798);
+        ctx.globalAlpha = 1;
+      }
+
+      // Subtle timeline footer bar
+      ctx.fillStyle = '#1a1f30';
+      roundRect(64, 868, 412, 8, 4);
+      ctx.fill();
+      ctx.fillStyle = '#b99bff';
+      roundRect(64, 868, Math.max(8, 412 * (t / 12)), 8, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#6f778e';
+      ctx.font = '500 15px Segoe UI, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Fictional example · Original Canvas 2D · No audio assets', 270, 916);
+    }
+
+    window.__timelines = {
+      main: {
+        _duration: 12,
+        time: () => 0,
+        duration: () => 12,
+        seek: renderAt,
+        pause() {},
+        play() {},
+      },
+    };
+    window.addEventListener('hf-seek', (e) => renderAt(e.detail && e.detail.time));
+    renderAt(0);
+  </script>
+</body>
+</html>

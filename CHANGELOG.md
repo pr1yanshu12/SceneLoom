@@ -2,6 +2,21 @@
 
 All notable changes to `CreatorOS-OSS` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning.
 
+## [0.1.1] — 2026-12-31 (Optional Explainer Video Integration)
+
+### Added
+- `lib/explainer-adapter.cjs` & `node sceneloom.cjs explainer <status|check|export|plan-agent|import>` — Optional, **disabled-by-default** (`SCENELOOM_EXPLAINER_ENABLED=1`) zero-dependency adapter for the MIT-licensed upstream [`doorlessai/explainer-video`](https://github.com/doorlessai/explainer-video) workflow (no upstream code vendored).
+  - Exports sanitized `sceneloom.explainer-task.v1` JSON + Codex / Antigravity prompt bundles (paths/emails redacted, untrusted-data notice included).
+  - Enforces explicit human approval (`--approve-agent` + non-empty `--note`) and strips cloud API keys before preparing dry-run agent plans (never auto-executes or auto-publishes).
+  - Imports validated Canvas 2D HTML (strict CSP injected via unmodified `lib/html-guard.cjs`) or media metadata (`.mp4`, `.webm`, `.gif` with SHA-256) into `stage: 2` (*In review*) with all 4 approval checkboxes reset to `false`.
+  - Cleanly rejects Three.js / WebGL / ES-module / external-script HTML as `unsupported-external-or-module` without weakening HTML Guard or CSP.
+- `templates/explainer-sample-12s.html` — Original 12-second, 30 FPS (`540×960`) deterministic Canvas 2D fictional explainer sample (*"Batching Cuts Context Switching"*), zero third-party music or channel assets.
+- `tests/test-explainer.cjs` (`npm run test:explainer`, wired into `npm test`) — Automated offline integration tests covering default-off gate, key stripping, human approval gate, 12s Guard pass, Three.js rejection, review queue import, media SHA-256, and CLI subcommands.
+- `docs/EXPLAINER_INTEGRATION.md` & `THIRD_PARTY_NOTICES.md` — Upstream audit, license attribution, compatibility boundary, isolation requirements, and verified vs. untested notes.
+
+### Security
+- Kept `lib/html-guard.cjs` and strict `default-src 'none'` CSP completely unmodified.
+
 ## [0.1.0] — Prepared Locally 2026-12-30 (Rebranded to **SceneLoom**)
 
 > Tagline: *"Open-source, local-first AI production automation."*

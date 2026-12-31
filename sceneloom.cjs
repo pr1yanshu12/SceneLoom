@@ -35,6 +35,7 @@ function printHelp() {
       '  doctor                Check Node version, core files, config, and optional tools (--offline, --json)',
       '  brief [--sample]      Display aggregate review table (zero-view safe guard)',
       '  build                 Build standalone SceneLoom-Offline.html',
+      '  explainer <subcmd>    Optional doorlessai/explainer-video adapter (disabled by default)',
       '  codex-context         Print secret-redacted read-only repo context for Codex CLI (--json)',
       '  help                  Show this help text',
       '',
@@ -205,6 +206,7 @@ async function main() {
   if (cmd === 'build') return forwardNode(path.join(ROOT_DIR, 'build.cjs'), rest);
   if (cmd === 'doctor') return forwardNode(path.join(ROOT_DIR, 'doctor.cjs'), rest);
   if (cmd === 'guard') return forwardNode(path.join(ROOT_DIR, 'lib', 'html-guard.cjs'), rest);
+  if (cmd === 'explainer') return forwardNode(path.join(ROOT_DIR, 'lib', 'explainer-adapter.cjs'), rest);
   if (cmd === 'brief') return forwardNode(path.join(ROOT_DIR, 'local-agent.cjs'), ['--direct', '--review', ...rest]);
   if (cmd === 'init') {
     runInit(rest[0]);
